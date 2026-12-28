@@ -4,7 +4,7 @@ canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 const FONTFAMILY = "Courier New, Courier, monospace";
 let isMusicPlaying = false;
-const ver = "2.3.12";
+const ver = "2.3.13";
 let visibilitychange = true;
 let angle = 0; // Góc để tạo hiệu ứng lắc lư
 const music = document.getElementById("backgroundMusic");
@@ -12,7 +12,7 @@ const musicIcon = document.getElementById("musicIcon");
 music.volume = 0.5;
 let lastMusicTime = Date.now(); // Lưu thời gian gần nhất chơi nhạc
 
-const tetDate = new Date("2027-01-29T00:00:00+07:00");
+const tetDate = new Date("2027-02-06T00:00:00+07:00");
 let fireworks = [];
 let stars = [];
 const locale = {
@@ -591,9 +591,12 @@ function calculateTimeToTet() {
   const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
   const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
 
-  return `Còn ${days > 0 && `${days} ngày`}  ${hours > 0 && `${hours} giờ`} ${
-    minutes > 0 && `${minutes} phút`
-  } ${seconds > 0 && `${seconds} giây`} nữa là đến Tết!`;
+  const parts = [];
+  if (days > 0) parts.push(`${days} ngày`);
+  if (hours > 0) parts.push(`${hours} giờ`);
+  if (minutes > 0) parts.push(`${minutes} phút`);
+  if (seconds > 0) parts.push(`${seconds} giây`);
+  return `Còn ${parts.join(" ")} nữa là đến Tết!`;
 }
 function handlerNotification() {
   if (Notification.permission === "granted") {

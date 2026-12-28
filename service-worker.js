@@ -5,11 +5,11 @@ function decodeString(encodedStr) {
     return null;
   }
 }
-const tetDate = new Date("2025-01-29T00:00:00+07:00");
+const tetDate = new Date("2027-02-06T00:00:00+07:00");
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(decodeString(`dGV0LWNhY2hlLXYx`)).then((cache) => {
+    caches.open(decodeString(`dGV0LWNhY2hlLXYy`)).then((cache) => {
       if (!cache) return;
       const urlsToCache = [
         "/tet/",
@@ -36,7 +36,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== decodeString(`dGV0LWNhY2hlLXYx`)) {
+          if (cacheName !== decodeString(`dGV0LWNhY2hlLXYy`)) {
             return caches.delete(cacheName);
           }
         })
@@ -80,7 +80,7 @@ self.addEventListener("fetch", (event) => {
               return fetchResponse; // Trả về phản hồi một phần
             }
 
-            const cacheName = decodeString(`dGV0LWNhY2hlLXYx`);
+            const cacheName = decodeString(`dGV0LWNhY2hlLXYy`);
             if (!cacheName) {
               console.log("Cache name decoding failed");
               return fetchResponse;
