@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://isthaison.github.io/tet/sitemap.xml
+Sitemap: https://isthaison.github.io/sitemap.xml
