@@ -1,0 +1,230 @@
+import { useEffect, useRef, useState } from 'react'
+import { Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { SiteShell } from './components/SiteShell'
+
+// Mùng 1 Tết Đinh Mùi 2027: 06/02/2027 00:00:00 GMT+7
+const TARGET_TIME = new Date('2027-02-06T00:00:00+07:00').getTime()
+
+interface TimeLeft {
+  days: number
+  hours: number
+  minutes: number
+  seconds: number
+  reached: boolean
+}
+
+function getTimeLeft(): TimeLeft {
+  const diff = TARGET_TIME - Date.now()
+  if (diff <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, reached: true }
+  }
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
+  const minutes = Math.floor((diff / (1000 * 60)) % 60)
+  const seconds = Math.floor((diff / 1000) % 60)
+  return { days, hours, minutes, seconds, reached: false }
+}
+
+interface Particle {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  alpha: number
+  color: string
+  size: number
+}
+
+const COLORS = ['#818cf8', '#c084fc', '#fbbf24', '#fb7185', '#34d399', '#f472b6']
+
+function FireworksCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    let width = (canvas.width = window.innerWidth)
+    let height = (canvas.height = window.innerHeight)
+    const particles: Particle[] = []
+    let rafId = 0
+
+    const resize = () => {
+      width = canvas.width = window.innerWidth
+      height = canvas.height = window.innerHeight
+    }
+    window.addEventListener('resize', resize)
+
+    const burst = (x: number, y: number) => {
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)]
+      const count = 42
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2
+        const speed = 1.4 + Math.random() * 3.8
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color,
+          size: 1.5 + Math.random() * 1.8,
+        })
+      }
+    }
+
+    const interval = window.setInterval(() => {
+      burst(width * (0.15 + Math.random() * 0.7), height * (0.12 + Math.random() * 0.42))
+    }, 1100)
+
+    const onClick = (e: MouseEvent) => burst(e.clientX, e.clientY)
+    window.addEventListener('click', onClick)
+
+    const tick = () => {
+      ctx.fillStyle = 'rgba(9, 9, 11, 0.2)'
+      ctx.fillRect(0, 0, width, height)
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]
+        p.x += p.vx
+        p.y += p.vy
+        p.vy += 0.035
+        p.alpha -= 0.012
+        if (p.alpha <= 0) {
+          particles.splice(i, 1)
+          continue
+        }
+        ctx.globalAlpha = p.alpha
+        ctx.fillStyle = p.color
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+      rafId = requestAnimationFrame(tick)
+    }
+
+    burst(width * 0.5, height * 0.28)
+    tick()
+
+    return () => {
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('click', onClick)
+      window.clearInterval(interval)
+      cancelAnimationFrame(rafId)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 opacity-85"
+    />
+  )
+}
+
+export function App() {
+  const [time, setTime] = useState<TimeLeft>(() => getTimeLeft())
+  const [playing, setPlaying] = useState(false)
+  const [muted, setMuted] = useState(false)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(getTimeLeft()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const togglePlay = async () => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (playing) {
+      audio.pause()
+      setPlaying(false)
+    } else {
+      try {
+        await audio.play()
+        setPlaying(true)
+      } catch {
+        setPlaying(false)
+      }
+    }
+  }
+
+  const toggleMute = () => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.muted = !muted
+    setMuted(!muted)
+  }
+
+  const units = [
+    { label: 'Ngày', value: time.days },
+    { label: 'Giờ', value: time.hours },
+    { label: 'Phút', value: time.minutes },
+    { label: 'Giây', value: time.seconds },
+  ]
+
+  return (
+    <>
+      <FireworksCanvas />
+      <audio ref={audioRef} src="/tet/tet.mp3" loop preload="none" />
+
+      <SiteShell activePath="/tet/">
+        <section className="mx-auto flex flex-1 max-w-4xl flex-col items-center justify-center px-5 py-16 text-center">
+          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-xs font-medium text-amber-300 backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5" />
+            Tết Nguyên Đán Đinh Mùi · 06/02/2027
+          </span>
+
+          <h1 className="mb-3 bg-gradient-to-r from-amber-200 via-rose-300 to-indigo-300 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-6xl">
+            {time.reached ? 'Chúc Mừng Năm Mới 2027!' : 'Đếm Ngược Tết 2027'}
+          </h1>
+
+          <p className="mb-10 max-w-lg text-sm text-zinc-300 sm:text-base">
+            Nhấn bất kỳ đâu trên màn hình để bắn thêm pháo hoa. Bật nhạc nền bên dưới để hòa cùng
+            không khí đón xuân.
+          </p>
+
+          <div className="mb-10 grid w-full max-w-2xl grid-cols-2 gap-4 sm:grid-cols-4">
+            {units.map(({ label, value }) => (
+              <div
+                key={label}
+                className="rounded-2xl border border-border-subtle bg-surface/85 px-4 py-6 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
+              >
+                <div className="text-4xl font-bold tabular-nums text-white sm:text-5xl">
+                  {String(value).padStart(2, '0')}
+                </div>
+                <div className="mt-2 text-xs font-medium uppercase tracking-widest text-zinc-400">
+                  {label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={togglePlay}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+            >
+              {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              {playing ? 'Tạm dừng nhạc' : 'Phát nhạc Tết'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border-subtle bg-surface/90 px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-brand/60 hover:text-white"
+            >
+              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              {muted ? 'Bật tiếng' : 'Tắt tiếng'}
+            </button>
+          </div>
+        </section>
+      </SiteShell>
+    </>
+  )
+}
+
+export default App
