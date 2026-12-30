@@ -203,23 +203,48 @@ export function App() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-col items-center gap-4">
             <button
               type="button"
               onClick={togglePlay}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+              aria-label={playing ? 'Tạm dừng nhạc Tết' : 'Phát nhạc Tết'}
+              title={playing ? 'Nhấn để tạm dừng nhạc Tết' : 'Nhấn để phát nhạc Tết'}
+              className={`group relative flex h-28 w-28 cursor-pointer items-center justify-center rounded-full border border-white/20 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)] transition-all hover:scale-105 ${
+                playing ? 'shadow-[0_0_40px_rgba(244,114,182,0.45)] ring-2 ring-amber-300/60' : ''
+              }`}
             >
-              {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              {playing ? 'Tạm dừng nhạc' : 'Phát nhạc Tết'}
+              <div
+                className={`dvd-surface animate-dvd-spin relative flex h-full w-full items-center justify-center rounded-full ${
+                  playing ? '' : 'dvd-paused'
+                }`}
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-zinc-950/90 text-white shadow-inner">
+                  {playing ? (
+                    <Pause className="h-4 w-4 text-amber-200" />
+                  ) : (
+                    <Play className="h-4 w-4 translate-x-[1px] text-white" />
+                  )}
+                </div>
+              </div>
+              <span className="pointer-events-none absolute -bottom-1 right-0 inline-flex items-center rounded-full border border-white/20 bg-canvas/90 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-amber-200 uppercase">
+                DVD
+              </span>
             </button>
-            <button
-              type="button"
-              onClick={toggleMute}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border-subtle bg-surface/90 px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-brand/60 hover:text-white"
-            >
-              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-              {muted ? 'Bật tiếng' : 'Tắt tiếng'}
-            </button>
+
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-medium text-zinc-300">
+                {playing ? 'Đang phát nhạc Tết...' : 'Nhấn đĩa DVD để phát nhạc Tết'}
+              </span>
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-subtle bg-surface/90 px-2.5 py-1 text-xs font-medium text-zinc-200 transition-colors hover:border-brand/60 hover:text-white"
+              >
+                {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                {muted ? 'Bật tiếng' : 'Tắt tiếng'}
+              </button>
+            </div>
           </div>
         </section>
       </SiteShell>

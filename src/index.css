@@ -26,3 +26,36 @@
       var(--color-canvas);
   }
 }
+
+@keyframes dvd-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-dvd-spin {
+  animation: dvd-spin 5s linear infinite;
+}
+
+.dvd-paused {
+  animation-play-state: paused;
+}
+
+.dvd-surface {
+  background:
+    radial-gradient(circle at center, #09090b 0 18%, #27272a 18% 21%, transparent 21%),
+    conic-gradient(
+      from 0deg,
+      rgba(251, 191, 36, 0.55),
+      rgba(244, 114, 182, 0.6),
+      rgba(129, 140, 248, 0.65),
+      rgba(52, 211, 153, 0.5),
+      rgba(251, 191, 36, 0.55),
+      rgba(244, 114, 182, 0.6),
+      rgba(129, 140, 248, 0.65),
+      rgba(251, 191, 36, 0.55)
+    );
+}
