@@ -1,28 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react'
 import { SiteShell } from './components/SiteShell'
-
-// Mùng 1 Tết Đinh Mùi 2027: 06/02/2027 00:00:00 GMT+7
-const TARGET_TIME = new Date('2027-02-06T00:00:00+07:00').getTime()
+import { formatTetDate, getActiveTet, type TetEvent } from './tetCalendar'
 
 interface TimeLeft {
+  event: TetEvent
+  isCelebrating: boolean
   days: number
   hours: number
   minutes: number
   seconds: number
-  reached: boolean
 }
 
 function getTimeLeft(): TimeLeft {
-  const diff = TARGET_TIME - Date.now()
-  if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, reached: true }
-  }
+  const now = Date.now()
+  const { event, isCelebrating } = getActiveTet(now)
+  const diff = Math.max(0, event.targetMs - now)
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
   const minutes = Math.floor((diff / (1000 * 60)) % 60)
   const seconds = Math.floor((diff / 1000) % 60)
-  return { days, hours, minutes, seconds, reached: false }
+  return { event, isCelebrating, days, hours, minutes, seconds }
 }
 
 interface Particle {
@@ -136,6 +134,13 @@ export function App() {
     return () => window.clearInterval(id)
   }, [])
 
+  useEffect(() => {
+    const label = time.event.canChi ? `${time.event.canChi} ${time.event.year}` : String(time.event.year)
+    document.title = time.isCelebrating
+      ? `Chúc Mừng Năm Mới ${label} — isthaison`
+      : `Đếm Ngược Tết ${label} — isthaison`
+  }, [time.event.year, time.event.canChi, time.isCelebrating])
+
   const togglePlay = async () => {
     const audio = audioRef.current
     if (!audio) return
@@ -175,11 +180,13 @@ export function App() {
         <section className="mx-auto flex flex-1 max-w-4xl flex-col items-center justify-center px-5 py-16 text-center">
           <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-xs font-medium text-amber-300 backdrop-blur">
             <Sparkles className="h-3.5 w-3.5" />
-            Tết Nguyên Đán Đinh Mùi · 06/02/2027
+            Tết Nguyên Đán {time.event.canChi} · {formatTetDate(time.event.date)} {time.event.zodiac}
           </span>
 
           <h1 className="mb-3 bg-gradient-to-r from-amber-200 via-rose-300 to-indigo-300 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-6xl">
-            {time.reached ? 'Chúc Mừng Năm Mới 2027!' : 'Đếm Ngược Tết 2027'}
+            {time.isCelebrating
+              ? `Chúc Mừng Năm Mới ${time.event.year}!`
+              : `Đếm Ngược Tết ${time.event.year}`}
           </h1>
 
           <p className="mb-10 max-w-lg text-sm text-zinc-300 sm:text-base">
